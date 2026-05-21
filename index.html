@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Live Trading View Chart</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body, html {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background-color: #131722; /* Dark theme background */
+        }
+        /* Mobile phone එකට හරියන්න chart container එක full screen කලා */
+        .chart-container {
+            width: 100%;
+            height: 100vh;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- TradingView Widget Container -->
+    <div class="chart-container" id="tradingview_chart"></div>
+
+    <!-- TradingView Embedding Script -->
+    <script type="text/javascript" src="https://s3.tradingview.com/tv.js"></script>
+    <script type="text/javascript">
+        new TradingView.widget({
+            "width": "100%",
+            "height": "100%",
+            "symbol": "BINANCE:BTCUSDT", // මෙතනට උබට ඕන coin/pair එකක් දාන්න (e.g., FX:EURUSD)
+            "interval": "D", // Default time frame එක (D=Day, 60=1hr, 15=15min)
+            "timezone": "Asia/Colombo", // අපේ රටේ වෙලාවට chart එක හදන්න
+            "theme": "dark", // Dark mode එක (iPhone 6 එකට light mode එක ලේසි වෙන්න පුළුවන් "light")
+            "style": "1", // Bar style (1 = Candles)
+            "locale": "en",
+            "toolbar_bg": "#f1f3f6",
+            "enable_publishing": false,
+            "hide_side_toolbar": false, // Mobile එකේදී ඉඩ මදි නම් true කරන්න
+            "allow_symbol_change": true, // Site එක ඇතුලෙන්ම වෙන coins/stocks සර්ච් කරලා මාරු කරන්න පුළුවන්
+            "container_id": "tradingview_chart"
+        });
+    </script>
+
+</body>
+</html>
