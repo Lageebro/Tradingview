@@ -1,52 +1,132 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Live Trading View Chart</title>
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-        body, html {
-            width: 100%;
-            height: 100%;
-            overflow: hidden;
-            background-color: #131722; /* Dark theme background */
-        }
-        /* Mobile phone එකට හරියන්න chart container එක full screen කලා */
-        .chart-container {
-            width: 100%;
-            height: 100vh;
-        }
-    </style>
+  <meta charset="UTF-8">
+  <!-- Optimized viewport for iPhone 6: sets exact width, prevents scaling/zooming on input focus, hides iOS browser UI -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>TradeX Live - TradingView Mobile</title>
+  
+  <!-- Modern premium typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
+  
+  <link rel="stylesheet" href="style.css">
+  
+  <!-- TradingView main library script -->
+  <script type="text/javascript" src="https://s3.tradingview.com/tv.js"></script>
 </head>
 <body>
 
-    <!-- TradingView Widget Container -->
-    <div class="chart-container" id="tradingview_chart"></div>
+  <!-- Top Header Navigation -->
+  <header class="app-header">
+    <div class="header-main">
+      <div class="logo">
+        <span class="logo-dot"></span>
+        <span class="logo-text">TRADEX <span class="logo-accent">LIVE</span></span>
+      </div>
+      <div class="status-indicator">
+        <span class="pulse-indicator"></span>
+        <span class="status-label">LIVE</span>
+      </div>
+    </div>
+    
+    <!-- TradingView Ticker Tape Widget -->
+    <div class="ticker-tape-container">
+      <div class="tradingview-widget-container">
+        <div class="tradingview-widget-container__widget"></div>
+        <script type="text/javascript" src="https://s3.tradingview.com/external-embedding/embed-widget-ticker-tape.js" async>
+        {
+          "symbols": [
+            { "proName": "BINANCE:BTCUSDT", "title": "BTC/USDT" },
+            { "proName": "BINANCE:ETHUSDT", "title": "ETH/USDT" },
+            { "proName": "FX_IDC:EURUSD", "title": "EUR/USD" },
+            { "proName": "FX:GBPUSD", "title": "GBP/USD" },
+            { "proName": "NASDAQ:AAPL", "title": "Apple" },
+            { "proName": "NASDAQ:TSLA", "title": "Tesla" }
+          ],
+          "showSymbolLogo": true,
+          "colorTheme": "dark",
+          "isTransparent": true,
+          "displayMode": "adaptive",
+          "locale": "en"
+        }
+        </script>
+      </div>
+    </div>
+  </header>
 
-    <!-- TradingView Embedding Script -->
-    <script type="text/javascript" src="https://s3.tradingview.com/tv.js"></script>
-    <script type="text/javascript">
-        new TradingView.widget({
-            "width": "100%",
-            "height": "100%",
-            "symbol": "BINANCE:BTCUSDT", // මෙතනට උබට ඕන coin/pair එකක් දාන්න (e.g., FX:EURUSD)
-            "interval": "D", // Default time frame එක (D=Day, 60=1hr, 15=15min)
-            "timezone": "Asia/Colombo", // අපේ රටේ වෙලාවට chart එක හදන්න
-            "theme": "dark", // Dark mode එක (iPhone 6 එකට light mode එක ලේසි වෙන්න පුළුවන් "light")
-            "style": "1", // Bar style (1 = Candles)
-            "locale": "en",
-            "toolbar_bg": "#f1f3f6",
-            "enable_publishing": false,
-            "hide_side_toolbar": false, // Mobile එකේදී ඉඩ මදි නම් true කරන්න
-            "allow_symbol_change": true, // Site එක ඇතුලෙන්ම වෙන coins/stocks සර්ච් කරලා මාරු කරන්න පුළුවන්
-            "container_id": "tradingview_chart"
-        });
-    </script>
+  <!-- Main Chart Container -->
+  <main class="chart-container">
+    <div id="tradingview_chart">
+      <!-- Widget will be injected here dynamically -->
+      <div class="chart-loading">
+        <div class="spinner"></div>
+        <p>Connecting to TradingView...</p>
+      </div>
+    </div>
+  </main>
 
+  <!-- Bottom Navigation Dock -->
+  <nav class="bottom-dock">
+    <!-- Category Selector tabs -->
+    <div class="dock-categories">
+      <button class="cat-tab active" data-category="crypto">Crypto</button>
+      <button class="cat-tab" data-category="forex">Forex</button>
+      <button class="cat-tab" data-category="stocks">Stocks</button>
+      <button class="cat-tab search-trigger-btn" id="openSearchBtn">
+        <svg class="search-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="11" cy="11" r="8"></circle>
+          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+        </svg>
+        Search
+      </button>
+    </div>
+
+    <!-- Dynamic Quick Ticker Pills based on category -->
+    <div class="dock-pills-container">
+      <!-- Pills will be generated by JS here -->
+      <div class="pills-scroll" id="pillsScrollContainer"></div>
+    </div>
+  </nav>
+
+  <!-- Glassmorphic Search & Load Modal -->
+  <div class="modal-overlay" id="searchModal">
+    <div class="search-modal">
+      <div class="modal-header">
+        <h3>Change Symbol</h3>
+        <button class="close-btn" id="closeSearchBtn">&times;</button>
+      </div>
+      
+      <div class="modal-body">
+        <p class="modal-desc">Type any standard TradingView symbol (e.g. <code>BINANCE:SOLUSDT</code> or <code>FX:USDJPY</code>):</p>
+        
+        <form id="searchForm" autocomplete="off">
+          <div class="input-group">
+            <input type="text" id="symbolInput" placeholder="Enter symbol (e.g. BTCUSD, AAPL...)" required autofocus>
+            <button type="submit" class="submit-btn">Load</button>
+          </div>
+        </form>
+
+        <div class="quick-choices">
+          <h4>Popular Exchanges & Pairs</h4>
+          <div class="choices-grid">
+            <button class="choice-chip" data-symbol="BINANCE:SOLUSDT">SOL/USDT</button>
+            <button class="choice-chip" data-symbol="BINANCE:ADAUSDT">ADA/USDT</button>
+            <button class="choice-chip" data-symbol="FX:USDJPY">USD/JPY</button>
+            <button class="choice-chip" data-symbol="FX:AUDUSD">AUD/USD</button>
+            <button class="choice-chip" data-symbol="NASDAQ:NVDA">NVIDIA</button>
+            <button class="choice-chip" data-symbol="NASDAQ:AMZN">Amazon</button>
+            <button class="choice-chip" data-symbol="TVC:GOLD">Gold (XAUUSD)</button>
+            <button class="choice-chip" data-symbol="TVC:USOIL">WTI Crude Oil</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
 </body>
 </html>

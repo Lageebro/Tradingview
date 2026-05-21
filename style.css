@@ -1,0 +1,509 @@
+/* CSS Custom Properties for Theme & Architecture */
+:root {
+  --bg-color: #080b11;
+  --panel-bg: rgba(18, 24, 38, 0.85);
+  --panel-bg-solid: #121826;
+  --panel-border: rgba(255, 255, 255, 0.08);
+  --accent-color: #00e676;
+  --accent-glow: rgba(0, 230, 118, 0.4);
+  --text-primary: #ffffff;
+  --text-secondary: #8e9bb0;
+  --pill-bg: rgba(255, 255, 255, 0.06);
+  --pill-active-bg: linear-gradient(135deg, #00e676 0%, #00b0ff 100%);
+  --modal-bg: rgba(13, 18, 28, 0.95);
+  --font-family: 'Outfit', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  
+  /* Layout constraints optimized for iPhone 6 and mobile viewports */
+  --header-height: 86px;
+  --dock-height: 104px;
+}
+
+/* Reset and Base Rules */
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  font-family: var(--font-family);
+  background-color: var(--bg-color);
+  color: var(--text-primary);
+  
+  /* iOS fixed-screen standard to prevent vertical bouncy scrolls */
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+}
+
+/* Header & Ticker Tape Layout */
+.app-header {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: var(--header-height);
+  background-color: var(--panel-bg);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border-bottom: 1px solid var(--panel-border);
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 8px 12px 2px 12px;
+}
+
+/* Fallback for browsers that don't support backdrop-filter (like early iOS versions) */
+@supports not (backdrop-filter: blur(20px)) {
+  .app-header {
+    background-color: var(--panel-bg-solid);
+  }
+}
+
+.header-main {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  height: 28px;
+}
+
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.logo-dot {
+  width: 8px;
+  height: 8px;
+  background-color: var(--accent-color);
+  border-radius: 50%;
+  box-shadow: 0 0 8px var(--accent-glow);
+}
+
+.logo-text {
+  font-weight: 700;
+  font-size: 14px;
+  letter-spacing: 1.5px;
+}
+
+.logo-accent {
+  color: var(--accent-color);
+}
+
+.status-indicator {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  background: rgba(0, 230, 118, 0.12);
+  border: 1px solid rgba(0, 230, 118, 0.25);
+  padding: 2px 8px;
+  border-radius: 12px;
+}
+
+.status-label {
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  color: var(--accent-color);
+}
+
+.pulse-indicator {
+  width: 5px;
+  height: 5px;
+  background-color: var(--accent-color);
+  border-radius: 50%;
+  animation: pulse-glow 1.5s infinite ease-in-out;
+}
+
+@keyframes pulse-glow {
+  0% {
+    transform: scale(0.9);
+    opacity: 0.6;
+    box-shadow: 0 0 0 0 rgba(0, 230, 118, 0.7);
+  }
+  70% {
+    transform: scale(1.1);
+    opacity: 1;
+    box-shadow: 0 0 0 4px rgba(0, 230, 118, 0);
+  }
+  100% {
+    transform: scale(0.9);
+    opacity: 0.6;
+    box-shadow: 0 0 0 0 rgba(0, 230, 118, 0);
+  }
+}
+
+.ticker-tape-container {
+  height: 40px;
+  width: 100%;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+}
+
+/* Main Interactive Chart Viewport */
+.chart-container {
+  position: absolute;
+  top: var(--header-height);
+  bottom: var(--dock-height);
+  left: 0;
+  right: 0;
+  width: 100%;
+  background-color: #0b0e14;
+  overflow: hidden;
+}
+
+#tradingview_chart {
+  width: 100%;
+  height: 100%;
+  position: relative;
+}
+
+.chart-loading {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  background-color: #0b0e14;
+  gap: 15px;
+  z-index: 1;
+}
+
+.spinner {
+  width: 32px;
+  height: 32px;
+  border: 3px solid rgba(255, 255, 255, 0.05);
+  border-top-color: var(--accent-color);
+  border-radius: 50%;
+  animation: spin 1s infinite linear;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+.chart-loading p {
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-weight: 400;
+  letter-spacing: 0.5px;
+}
+
+/* Bottom Nav Dock Components */
+.bottom-dock {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: var(--dock-height);
+  background-color: var(--panel-bg);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border-top: 1px solid var(--panel-border);
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  padding: 8px 0 10px 0;
+  /* Add padding-bottom support for notched devices */
+  padding-bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+}
+
+@supports not (backdrop-filter: blur(20px)) {
+  .bottom-dock {
+    background-color: var(--panel-bg-solid);
+  }
+}
+
+.dock-categories {
+  display: flex;
+  justify-content: space-around;
+  padding: 0 10px 6px 10px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+}
+
+.cat-tab {
+  background: none;
+  border: none;
+  color: var(--text-secondary);
+  font-family: var(--font-family);
+  font-weight: 600;
+  font-size: 11px;
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+  padding: 4px 10px;
+  border-radius: 12px;
+  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.cat-tab.active {
+  color: var(--accent-color);
+  background: rgba(0, 230, 118, 0.08);
+}
+
+.search-trigger-btn {
+  color: #00b0ff;
+}
+
+.search-icon {
+  width: 10px;
+  height: 10px;
+}
+
+/* Quick Selection Pills */
+.dock-pills-container {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  margin-top: 6px;
+}
+
+.pills-scroll {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 0 12px;
+  width: 100%;
+  height: 100%;
+  align-items: center;
+  /* Custom kinetic overflow parameters for iOS */
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none; /* Firefox */
+}
+
+.pills-scroll::-webkit-scrollbar {
+  display: none; /* Safari & Chrome */
+}
+
+.pill {
+  flex: 0 0 auto;
+  background-color: var(--pill-bg);
+  border: 1px solid var(--panel-border);
+  color: var(--text-primary);
+  font-family: var(--font-family);
+  font-size: 12px;
+  font-weight: 600;
+  padding: 8px 14px;
+  border-radius: 20px;
+  transition: all 0.2s ease;
+  cursor: pointer;
+  text-align: center;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.pill.active {
+  background: var(--pill-active-bg);
+  border-color: transparent;
+  color: #000000;
+  font-weight: 700;
+  box-shadow: 0 0 10px rgba(0, 230, 118, 0.3);
+}
+
+/* Premium Custom Search Modal Overlay */
+.modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: rgba(4, 6, 10, 0.85);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  z-index: 100;
+  display: flex;
+  align-items: flex-end; /* Slides up from the bottom like iOS standard cards */
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.modal-overlay.active {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.search-modal {
+  width: 100%;
+  background-color: var(--modal-bg);
+  border-top-left-radius: 24px;
+  border-top-right-radius: 24px;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  padding: 20px 16px calc(24px + env(safe-area-inset-bottom, 0px)) 16px;
+  transform: translateY(100%);
+  transition: transform 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+  box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.5);
+}
+
+.modal-overlay.active .search-modal {
+  transform: translateY(0);
+}
+
+.modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.modal-header h3 {
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+}
+
+.close-btn {
+  background: rgba(255, 255, 255, 0.08);
+  border: none;
+  color: var(--text-primary);
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  font-size: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.close-btn:active {
+  background: rgba(255, 255, 255, 0.2);
+}
+
+.modal-desc {
+  font-size: 11px;
+  color: var(--text-secondary);
+  line-height: 1.4;
+  margin-bottom: 16px;
+}
+
+.modal-desc code {
+  color: #00b0ff;
+  background-color: rgba(0, 176, 255, 0.1);
+  padding: 1px 4px;
+  border-radius: 4px;
+  font-family: monospace;
+}
+
+/* Custom Input Field Layout */
+.input-group {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 20px;
+}
+
+#symbolInput {
+  flex: 1;
+  background-color: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  color: var(--text-primary);
+  font-family: var(--font-family);
+  font-size: 14px;
+  padding: 12px 16px;
+  border-radius: 12px;
+  outline: none;
+  transition: all 0.2s;
+}
+
+#symbolInput:focus {
+  border-color: var(--accent-color);
+  background-color: rgba(255, 255, 255, 0.08);
+  box-shadow: 0 0 8px rgba(0, 230, 118, 0.15);
+}
+
+.submit-btn {
+  background-color: var(--accent-color);
+  color: #000000;
+  border: none;
+  font-family: var(--font-family);
+  font-weight: 700;
+  font-size: 13px;
+  padding: 0 20px;
+  border-radius: 12px;
+  cursor: pointer;
+  transition: opacity 0.2s;
+}
+
+.submit-btn:active {
+  opacity: 0.8;
+}
+
+/* Quick Choice Chips inside search overlay */
+.quick-choices h4 {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  margin-bottom: 10px;
+}
+
+.choices-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+  max-height: 150px;
+  overflow-y: auto;
+  padding-bottom: 6px;
+  -webkit-overflow-scrolling: touch;
+}
+
+.choice-chip {
+  background-color: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  color: var(--text-primary);
+  font-family: var(--font-family);
+  font-size: 11px;
+  font-weight: 600;
+  padding: 10px;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: all 0.2s;
+  text-align: center;
+}
+
+.choice-chip:active {
+  background-color: rgba(255, 255, 255, 0.1);
+  border-color: var(--text-secondary);
+}
+
+/* Media Query tweaks for larger screens (safeguards aspect-ratio scaling) */
+@media (min-width: 480px) {
+  .search-modal {
+    max-width: 420px;
+    margin: 0 auto;
+    border-radius: 24px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    transform: translateY(30px);
+    margin-bottom: 20px;
+  }
+  .modal-overlay {
+    align-items: center;
+    justify-content: center;
+  }
+  .modal-overlay.active .search-modal {
+    transform: translateY(0);
+  }
+}
